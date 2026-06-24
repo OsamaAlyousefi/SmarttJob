@@ -1,3 +1,57 @@
+# SmartJob
+
+A Flutter job-search app: browse jobs, track applications, and build/enhance
+CVs with AI. AI calls fan out across multiple providers with automatic
+fallback (Cerebras → Gemini → OpenRouter), so a single provider outage or
+rate limit doesn't break the app.
+
+## Getting Started
+
+### Prerequisites
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable channel)
+- A Supabase project (for auth/data)
+- At least one AI provider API key (see below)
+
+### Setup
+```bash
+# 1. Install dependencies
+flutter pub get
+
+# 2. Create your .env from the template and fill in real values
+cp .env.example .env
+#   then edit .env with your own keys — it is gitignored and must NOT be committed
+
+# 3. Run the app
+flutter run            # add -d chrome for web, -d windows for desktop, etc.
+```
+
+### Environment variables
+All keys live in `.env` (never committed). See [.env.example](.env.example)
+for the full list. Where to get each:
+
+| Variable | Purpose | Where to get it |
+| --- | --- | --- |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Backend (auth/data) | Supabase dashboard → Project Settings → API |
+| `GEMINI_API_KEY` | AI (multimodal CV parsing) | https://aistudio.google.com/apikey |
+| `CEREBRAS_API_KEY` | AI (fast, large free tier) | https://cloud.cerebras.ai |
+| `OPENROUTER_API_KEY` | AI (many models) | https://openrouter.ai/keys |
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Job search | https://developer.adzuna.com |
+| `JOOBLE_API_KEY` | Job search | https://jooble.org/api/about |
+
+### AI provider configuration
+By default the AI service tries **Cerebras → Gemini → OpenRouter**. Optional
+overrides in `.env`:
+- `AI_PROVIDER=openrouter` — try OpenRouter **first** (uses `OPENROUTER_MODEL`).
+- `OPENROUTER_MODEL=deepseek/deepseek-v4-flash` — model to lead the OpenRouter
+  chain; falls back to the built-in free-tier models if it fails. (Note:
+  DeepSeek v4 Flash is a reasoning model — fine for normal generations.)
+- `OPENROUTER_SITE_URL` — sent as the `HTTP-Referer` header to OpenRouter.
+
+Empty/unset values are simply skipped — the app degrades gracefully to
+whatever providers are configured.
+
+---
+
 # SmartJob Redesign — Integration Guide
 
 ## File Structure
